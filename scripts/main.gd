@@ -373,7 +373,7 @@ func _sync_multiplayer_bar() -> void:
 	else:
 		_mp_local_progress_bar.value = 0.0
 		_mp_local_progress_lbl.text = "Ready"
-		_mp_local_progress_lbl.add_theme_color_override("font_color", COLOR_STATUS_SUCCESS if mp_manager.has_opponent() else COLOR_STATUS_INFO)
+		_mp_local_progress_lbl.add_theme_color_override("font_color", COLOR_STATUS_WIN if mp_manager.has_opponent() else COLOR_STATUS_INFO)
 
 	# Opponent progress
 	if not mp_manager.has_opponent():
