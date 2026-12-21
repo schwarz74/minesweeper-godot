@@ -5,6 +5,9 @@
 [ext_resource type="Script" uid="uid://q8lhlkarlsf1" path="res://scripts/led_display.gd" id="3_led"]
 [ext_resource type="Script" uid="uid://dgdwxdqa3gy0o" path="res://scripts/smiley_button.gd" id="4_smiley"]
 [ext_resource type="Script" uid="uid://bojlfj3sam25a" path="res://scripts/board_view.gd" id="5_board"]
+[ext_resource type="Script" path="res://scripts/multiplayer_manager.gd" id="6_mp"]
+[ext_resource type="Script" path="res://scripts/host_lobby_window.gd" id="7_host_win"]
+[ext_resource type="Script" path="res://scripts/join_lobby_window.gd" id="8_join_win"]
 
 [node name="Main" type="Control" unique_id=1048865212]
 layout_mode = 3
@@ -58,6 +61,31 @@ unique_name_in_owner = true
 layout_mode = 2
 toggle_mode = true
 text = "Expert (30x16)"
+
+[node name="TopBarDivider" type="VSeparator" parent="CenterContainer/RootVBox/TopBar"]
+layout_mode = 2
+
+[node name="HostBtn" type="Button" parent="CenterContainer/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Host 1v1"
+
+[node name="JoinBtn" type="Button" parent="CenterContainer/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Join 1v1"
+
+[node name="LeaveBtn" type="Button" parent="CenterContainer/RootVBox/TopBar"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Leave 1v1"
+
+[node name="MultiplayerBar" type="PanelContainer" parent="CenterContainer/RootVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
 
 [node name="CabinetPanel" type="MarginContainer" parent="CenterContainer/RootVBox" unique_id=1044557660]
 layout_mode = 2
@@ -142,8 +170,35 @@ text = "Click any tile to start — first click is always safe!"
 horizontal_alignment = 1
 
 [node name="ControlsHint" type="Label" parent="CenterContainer/RootVBox/FooterVBox" unique_id=442509246]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.517647, 0.568627, 0.635294, 1)
 theme_override_font_sizes/font_size = 12
 text = "Left Click: Reveal  |  Right Click: Flag  |  Click Number / Middle Click: Chord  |  R: Restart  |  1-3: Difficulty"
 horizontal_alignment = 1
+
+[node name="MultiplayerManager" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_mp")
+
+[node name="HostLobbyWindow" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("7_host_win")
+
+[node name="JoinLobbyWindow" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("8_join_win")

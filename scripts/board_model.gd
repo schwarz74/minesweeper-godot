@@ -76,6 +76,20 @@ func setup_difficulty(new_difficulty: Difficulty) -> void:
 	setup(cfg["width"], cfg["height"], cfg["mines"])
 
 
+## Initializes a deterministic board for fair 1v1 matches using a shared seed
+## and automatically reveals the shared safe starting cell.
+func setup_seeded_match(new_difficulty: Difficulty, seed_value: int, start_x: int, start_y: int) -> void:
+	setup_difficulty(new_difficulty)
+	var sx := clampi(start_x, 0, width - 1)
+	var sy := clampi(start_y, 0, height - 1)
+	var seeded_rng := RandomNumberGenerator.new()
+	seeded_rng.seed = seed_value
+	_generate_mines(sx, sy, seeded_rng)
+	state = GameState.PLAYING
+	_flood_reveal(sx, sy)
+	_check_win()
+
+
 func setup(new_width: int, new_height: int, new_mine_count: int) -> void:
 	width = maxi(new_width, 2)
 	height = maxi(new_height, 2)
@@ -143,6 +157,17 @@ func get_adjacent_mines(x: int, y: int) -> int:
 
 func get_remaining_mines() -> int:
 	return mine_count - flag_count
+
+
+func get_total_safe_cells() -> int:
+	return (width * height) - mine_count
+
+
+func get_progress_ratio() -> float:
+	var total_safe := get_total_safe_cells()
+	if total_safe <= 0:
+		return 1.0
+	return clampf(float(revealed_count) / float(total_safe), 0.0, 1.0)
 
 
 func is_game_over() -> bool:
@@ -241,7 +266,8 @@ func chord(x: int, y: int) -> bool:
 	return changed
 
 
-func _generate_mines(safe_x: int, safe_y: int) -> void:
+func _generate_mines(safe_x: int, safe_y: int, rng: RandomNumberGenerator = null) -> void:
+	var active_rng: RandomNumberGenerator = rng if rng != null else _rng
 	var total_cells := width * height
 	var safe_indices: Dictionary = {}
 
@@ -264,7 +290,7 @@ func _generate_mines(safe_x: int, safe_y: int) -> void:
 	# Fisher-Yates partial shuffle for uniform mine placement.
 	var to_place := mini(mine_count, candidates.size())
 	for i in range(to_place):
-		var j := _rng.randi_range(i, candidates.size() - 1)
+		var j := active_rng.randi_range(i, candidates.size() - 1)
 		var tmp := candidates[i]
 		candidates[i] = candidates[j]
 		candidates[j] = tmp

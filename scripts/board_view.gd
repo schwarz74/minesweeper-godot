@@ -40,6 +40,13 @@ const NUMBER_COLORS: Array[Color] = [
 
 var model: BoardModel
 var tile_size: int = 36
+var input_locked: bool = false:
+	set(value):
+		if input_locked != value:
+			input_locked = value
+			if input_locked:
+				_reset_input_state()
+			queue_redraw()
 
 var _hover_cell: Vector2i = INVALID_CELL
 var _left_held: bool = false
@@ -110,7 +117,7 @@ func _set_visual_pressed(pressed: bool) -> void:
 
 
 func _update_visual_pressed() -> void:
-	if model == null or model.is_game_over():
+	if model == null or model.is_game_over() or input_locked:
 		_set_visual_pressed(false)
 		return
 	var active := (_left_held or _middle_held or _chord_mode) and _hover_cell != INVALID_CELL
@@ -118,7 +125,7 @@ func _update_visual_pressed() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if model == null or model.is_game_over():
+	if model == null or model.is_game_over() or input_locked:
 		if _is_visual_pressed:
 			_reset_input_state()
 			queue_redraw()
@@ -217,7 +224,7 @@ func _try_emit_chord() -> void:
 
 
 func _is_cell_depressed(x: int, y: int) -> bool:
-	if model == null or model.is_game_over() or _hover_cell == INVALID_CELL:
+	if model == null or model.is_game_over() or input_locked or _hover_cell == INVALID_CELL:
 		return false
 	if model.is_revealed(x, y) or model.is_flagged(x, y):
 		return false
@@ -264,7 +271,7 @@ func _draw() -> void:
 			elif _is_cell_depressed(x, y):
 				_draw_flat_tile(rect, COLOR_TILE_REVEALED)
 			else:
-				var hovered := (not model.is_game_over()) and _hover_cell.x == x and _hover_cell.y == y
+				var hovered := (not model.is_game_over()) and (not input_locked) and _hover_cell.x == x and _hover_cell.y == y
 				_draw_raised_tile(rect, bevel, hovered)
 				if flagged:
 					_draw_flag_icon(rect)
